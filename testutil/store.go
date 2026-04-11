@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"cosmossdk.io/core/address"
 	corestore "cosmossdk.io/core/store"
 )
 
@@ -20,6 +21,16 @@ func (FailSetStore) ReverseIterator([]byte, []byte) (corestore.Iterator, error) 
 
 // FailSetStoreService is a KVStoreService that always returns a FailSetStore.
 type FailSetStoreService struct{}
+
+// FailLongBytesToString wraps a real codec but errors on BytesToString for long addresses.
+type FailLongBytesToString struct{ address.Codec }
+
+func (f FailLongBytesToString) BytesToString(bz []byte) (string, error) {
+	if len(bz) > 100 {
+		return "", errors.New("address too long for codec")
+	}
+	return f.Codec.BytesToString(bz)
+}
 
 func (FailSetStoreService) OpenKVStore(context.Context) corestore.KVStore {
 	return FailSetStore{}

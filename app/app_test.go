@@ -1,7 +1,9 @@
 package app_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"math/big"
 	"os"
 	"testing"
 	"time"
@@ -9,6 +11,7 @@ import (
 	"cosmossdk.io/log"
 	"cosmossdk.io/math"
 	abci "github.com/cometbft/cometbft/abci/types"
+	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	cmttypes "github.com/cometbft/cometbft/types"
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/client"
@@ -19,15 +22,19 @@ import (
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	epochstypes "github.com/cosmos/cosmos-sdk/x/epochs/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	minttypes "github.com/cosmos/cosmos-sdk/x/mint/types"
-	epochstypes "github.com/cosmos/cosmos-sdk/x/epochs/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
+	stakingprecompile "github.com/cosmos/evm/precompiles/staking"
+	prectestutil "github.com/cosmos/evm/precompiles/testutil"
 	utils "github.com/cosmos/evm/utils"
 	erc20types "github.com/cosmos/evm/x/erc20/types"
 	feemarkettypes "github.com/cosmos/evm/x/feemarket/types"
+	"github.com/cosmos/evm/x/vm/statedb"
 	evmtypes "github.com/cosmos/evm/x/vm/types"
 	ibctransfertypes "github.com/cosmos/ibc-go/v10/modules/apps/transfer/types"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/require"
 
 	"github.com/monolythium/mono-chain/app"
@@ -357,6 +364,7 @@ func TestEVMLifecycle(t *testing.T) {
 	var evmGenState evmtypes.GenesisState
 	a.AppCodec().MustUnmarshalJSON(genesisState[evmtypes.ModuleName], &evmGenState)
 	evmGenState.Params.EvmDenom = app.DefaultBondDenom
+	evmGenState.Params.ActiveStaticPrecompiles = evmtypes.AvailableStaticPrecompiles
 	genesisState[evmtypes.ModuleName] = a.AppCodec().MustMarshalJSON(&evmGenState)
 
 	stateBytes, err := json.Marshal(genesisState)
@@ -382,6 +390,56 @@ func TestEVMLifecycle(t *testing.T) {
 		_, err = a.Commit()
 		require.NoError(t, err, "Commit failed at height %d", height)
 	}
+
+	// Staking precompile restriction via EVM path
+	// After 3 blocks, height > 0. Verify that calling createValidator
+	// through the precompile returns ErrInvalidRegistrationTx, proving
+	// RestrictedStakingMsgServer is wired into the EVM execution path.
+	ctx := a.NewUncachedContext(false, cmtproto.Header{Height: a.LastBlockHeight()})
+
+	evmParams := a.EVMKeeper.GetParams(ctx)
+	stakingAddr := common.HexToAddress(evmtypes.StakingPrecompileAddress)
+	pc, found, err := a.EVMKeeper.GetStaticPrecompileInstance(&evmParams, stakingAddr)
+	require.NoError(t, err)
+	require.True(t, found, "staking precompile must be registered")
+
+	sp, ok := pc.(*stakingprecompile.Precompile)
+	require.True(t, ok, "precompile must be *staking.Precompile")
+
+	stDB := statedb.New(ctx, a.EVMKeeper, statedb.NewEmptyTxConfig())
+
+	callerAddr := common.BytesToAddress(senderPrivKey.PubKey().Address().Bytes())
+	contract, ctx := prectestutil.NewPrecompileContract(t, ctx, callerAddr, stakingAddr, 200_000)
+
+	method := sp.Methods[stakingprecompile.CreateValidatorMethod]
+
+	pubkeyBytes := make([]byte, 32)
+	copy(pubkeyBytes, pubKey.Bytes()[:32])
+	pubkeyB64 := base64.StdEncoding.EncodeToString(pubkeyBytes)
+
+	args := []interface{}{
+		stakingprecompile.Description{
+			Moniker:         "attacker-val",
+			Identity:        "",
+			Website:         "",
+			SecurityContact: "",
+			Details:         "",
+		},
+		stakingprecompile.Commission{
+			Rate:          big.NewInt(1e16),
+			MaxRate:       big.NewInt(2e17),
+			MaxChangeRate: big.NewInt(1e16),
+		},
+		big.NewInt(1),             // minSelfDelegation
+		callerAddr,                // validatorAddress
+		pubkeyB64,                 // pubkey
+		big.NewInt(1000000000000), // value
+	}
+
+	bz, err := sp.CreateValidator(ctx, contract, stDB, &method, args)
+	require.Error(t, err, "createValidator via EVM must be rejected post-genesis")
+	require.ErrorContains(t, err, "MsgCreateValidator is not permitted")
+	require.Empty(t, bz)
 }
 
 // TestEVMPreinstalls_Available verifies that cosmos/evm ships DefaultPreinstalls

@@ -8,6 +8,7 @@ import (
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	"go.uber.org/mock/gomock"
 
+	monotestutil "github.com/monolythium/mono-chain/testutil"
 	"github.com/monolythium/mono-chain/x/burn/keeper"
 	"github.com/monolythium/mono-chain/x/burn/types"
 )
@@ -77,7 +78,7 @@ func (s *BurnKeeperTestSuite) TestMsgUpdateParams_WrongAuthority() {
 }
 
 func (s *BurnKeeperTestSuite) TestMsgUpdateParams_ParamsSetFails() {
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.Params = collections.NewItem(sb, types.ParamsKey, "params",
 		codec.CollValue[types.Params](s.encCfg.Codec))
 	_, _ = sb.Build()

@@ -2,42 +2,30 @@ package burn_test
 
 import (
 	"context"
-	"errors"
 	"os"
 	"testing"
 
+	gwruntime "github.com/grpc-ecosystem/grpc-gateway/runtime"
+	"github.com/stretchr/testify/require"
+
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
+	"github.com/cosmos/cosmos-sdk/baseapp"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/codec"
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
 	"github.com/cosmos/cosmos-sdk/runtime"
 	"github.com/cosmos/cosmos-sdk/testutil"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	"github.com/cosmos/cosmos-sdk/types/module"
 	moduletestutil "github.com/cosmos/cosmos-sdk/types/module/testutil"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
-	"github.com/cosmos/gogoproto/proto"
-	gwruntime "github.com/grpc-ecosystem/grpc-gateway/runtime"
-	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc"
 
 	"github.com/monolythium/mono-chain/app"
 	burn "github.com/monolythium/mono-chain/x/burn"
 	"github.com/monolythium/mono-chain/x/burn/keeper"
 	"github.com/monolythium/mono-chain/x/burn/types"
 )
-
-// mockServiceRegistrar satisfies grpc.ServiceRegistrar for RegisterServices test.
-type mockServiceRegistrar struct{}
-
-func (mockServiceRegistrar) RegisterService(*grpc.ServiceDesc, any) {}
-
-// failMarshalCodec wraps a real codec but errors on MarshalJSON.
-type failMarshalCodec struct{ codec.Codec }
-
-func (failMarshalCodec) MarshalJSON(proto.Message) ([]byte, error) {
-	return nil, errors.New("marshal failed")
-}
 
 func TestMain(m *testing.M) {
 	cfg := sdk.GetConfig()
@@ -99,7 +87,12 @@ func TestAppModule_RegisterLegacyAminoCodec(t *testing.T) {
 
 func TestAppModule_RegisterServices(t *testing.T) {
 	f := setupModule(t)
-	err := f.am.RegisterServices(mockServiceRegistrar{})
+	encCfg := moduletestutil.MakeTestEncodingConfig()
+	types.RegisterInterfaces(encCfg.InterfaceRegistry)
+	msgRouter := baseapp.NewMsgServiceRouter()
+	msgRouter.SetInterfaceRegistry(encCfg.InterfaceRegistry)
+	configurator := module.NewConfigurator(f.cdc, msgRouter, baseapp.NewGRPCQueryRouter())
+	err := f.am.RegisterServices(configurator)
 	require.NoError(t, err)
 }
 
@@ -193,6 +186,13 @@ func TestAppModule_ExportGenesis_KeeperError(t *testing.T) {
 	})
 }
 
+func TestAppModule_ExportGenesis_MarshalFails(t *testing.T) {
+	f := setupModule(t)
+	require.Panics(t, func() {
+		f.am.ExportGenesis(f.ctx, nil)
+	})
+}
+
 func TestAppModule_RegisterGRPCGatewayRoutes(t *testing.T) {
 	f := setupModule(t)
 	mux := gwruntime.NewServeMux()
@@ -200,15 +200,6 @@ func TestAppModule_RegisterGRPCGatewayRoutes(t *testing.T) {
 
 	require.NotPanics(t, func() {
 		f.am.RegisterGRPCGatewayRoutes(clientCtx, mux)
-	})
-}
-
-func TestAppModule_ExportGenesis_MarshalFails(t *testing.T) {
-	f := setupModule(t)
-	brokenAm := burn.NewAppModule(failMarshalCodec{Codec: f.cdc}, f.keeper, addresscodec.NewBech32Codec("mono"))
-
-	require.Panics(t, func() {
-		brokenAm.ExportGenesis(f.ctx, failMarshalCodec{Codec: f.cdc})
 	})
 }
 

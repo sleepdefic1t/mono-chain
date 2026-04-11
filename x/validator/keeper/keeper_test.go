@@ -1,13 +1,10 @@
 package keeper_test
 
 import (
-	"context"
-	"errors"
 	"os"
 	"testing"
 
 	"cosmossdk.io/core/address"
-	corestore "cosmossdk.io/core/store"
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
@@ -27,23 +24,6 @@ import (
 
 // Force app init() to run, setting sdk.DefaultBondDenom = "alyth".
 var _ = app.DefaultBondDenom
-
-// failSetStore is a KVStore that returns an error on Set. Reads return
-// nil (not found) so collections handles them gracefully via ErrNotFound.
-type failSetStore struct{}
-
-func (failSetStore) Get([]byte) ([]byte, error)                                 { return nil, nil }
-func (failSetStore) Has([]byte) (bool, error)                                   { return false, nil }
-func (failSetStore) Set([]byte, []byte) error                                   { return errors.New("store write failed") }
-func (failSetStore) Delete([]byte) error                                        { return nil }
-func (failSetStore) Iterator([]byte, []byte) (corestore.Iterator, error)        { return nil, nil }
-func (failSetStore) ReverseIterator([]byte, []byte) (corestore.Iterator, error) { return nil, nil }
-
-type failSetStoreService struct{}
-
-func (failSetStoreService) OpenKVStore(context.Context) corestore.KVStore {
-	return failSetStore{}
-}
 
 type ValidatorKeeperTestSuite struct {
 	suite.Suite

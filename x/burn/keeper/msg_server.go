@@ -29,7 +29,7 @@ func (ms msgServer) Burn(ctx context.Context, msg *types.MsgBurn) (*types.MsgBur
 		return nil, err
 	}
 
-	if err := ms.Keeper.BurnFromAccount(ctx, sdk.AccAddress(senderBytes), msg.Amount); err != nil {
+	if err := ms.BurnFromAccount(ctx, sdk.AccAddress(senderBytes), msg.Amount); err != nil {
 		return nil, err
 	}
 

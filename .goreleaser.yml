@@ -11,11 +11,18 @@ builds:
       - amd64
     env:
       - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    tags:
+      - netgo
+      - ledger
     ldflags:
+      - -s -w
       - -X github.com/cosmos/cosmos-sdk/version.Name=mono
       - -X github.com/cosmos/cosmos-sdk/version.AppName=monod
       - -X github.com/cosmos/cosmos-sdk/version.Version={{ .Version }}
       - -X github.com/cosmos/cosmos-sdk/version.Commit={{ .Commit }}
+      - -X github.com/cometbft/cometbft/version.TMCoreSemVer={{ .Env.LTMVERSION }}
       - -X github.com/cosmos/cosmos-sdk/version.BuildTags=netgo,ledger
     mod_timestamp: "{{ .CommitTimestamp }}"
 

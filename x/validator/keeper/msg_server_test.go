@@ -14,6 +14,7 @@ import (
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	"go.uber.org/mock/gomock"
 
+	monotestutil "github.com/monolythium/mono-chain/testutil"
 	"github.com/monolythium/mono-chain/x/validator/keeper"
 	"github.com/monolythium/mono-chain/x/validator/types"
 )
@@ -369,7 +370,7 @@ func (s *ValidatorKeeperTestSuite) TestUpdateParams_InvalidParams() {
 }
 
 func (s *ValidatorKeeperTestSuite) TestUpdateParams_ParamsSetFails() {
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.validatorKeeper.Params = collections.NewItem(sb, types.ParamsKey, "params",
 		codec.CollValue[types.Params](s.encCfg.Codec))
 	_, _ = sb.Build()

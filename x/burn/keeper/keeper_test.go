@@ -1,14 +1,12 @@
 package keeper_test
 
 import (
-	"context"
 	"errors"
 	"os"
 	"testing"
 
 	"cosmossdk.io/collections"
 	"cosmossdk.io/core/address"
-	corestore "cosmossdk.io/core/store"
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
 	"github.com/cosmos/cosmos-sdk/codec"
@@ -22,37 +20,11 @@ import (
 	"go.uber.org/mock/gomock"
 
 	"github.com/monolythium/mono-chain/app"
+	monotestutil "github.com/monolythium/mono-chain/testutil"
 	"github.com/monolythium/mono-chain/x/burn/keeper"
 	burntestutil "github.com/monolythium/mono-chain/x/burn/testutil"
 	"github.com/monolythium/mono-chain/x/burn/types"
 )
-
-// failSetStore is a KVStore that returns an error on Set. Reads return
-// nil (not found) so collections handles them gracefully via ErrNotFound.
-type failSetStore struct{}
-
-func (failSetStore) Get([]byte) ([]byte, error)                                 { return nil, nil }
-func (failSetStore) Has([]byte) (bool, error)                                   { return false, nil }
-func (failSetStore) Set([]byte, []byte) error                                   { return errors.New("store write failed") }
-func (failSetStore) Delete([]byte) error                                        { return nil }
-func (failSetStore) Iterator([]byte, []byte) (corestore.Iterator, error)        { return nil, nil }
-func (failSetStore) ReverseIterator([]byte, []byte) (corestore.Iterator, error) { return nil, nil }
-
-// failLongBytesToString wraps a real codec but errors on BytesToString for long addresses.
-type failLongBytesToString struct{ address.Codec }
-
-func (f failLongBytesToString) BytesToString(bz []byte) (string, error) {
-	if len(bz) > 100 {
-		return "", errors.New("address too long for codec")
-	}
-	return f.Codec.BytesToString(bz)
-}
-
-type failSetStoreService struct{}
-
-func (failSetStoreService) OpenKVStore(context.Context) corestore.KVStore {
-	return failSetStore{}
-}
 
 // Force app init() to run, setting sdk.DefaultBondDenom = "alyth".
 var _ = app.DefaultBondDenom
@@ -177,7 +149,7 @@ func (s *BurnKeeperTestSuite) TestBurn_TotalSetFailPropagatesError() {
 	)
 
 	// Replace GlobalBurnTotal with one backed by a store that errors on Set
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.GlobalBurnTotal = collections.NewItem(sb, types.GlobalBurnTotalPrefix, keeper.GlobalBurnTotalName, sdk.IntValue)
 	_, err := sb.Build()
 	s.Require().NoError(err)
@@ -430,7 +402,7 @@ func (s *BurnKeeperTestSuite) TestGenesis_InitInvalidAddressReturnsError() {
 }
 
 func (s *BurnKeeperTestSuite) TestGenesis_InitParamsSetFails() {
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.Params = collections.NewItem(sb, types.ParamsKey, "params",
 		codec.CollValue[types.Params](s.encCfg.Codec))
 	_, _ = sb.Build()
@@ -440,7 +412,7 @@ func (s *BurnKeeperTestSuite) TestGenesis_InitParamsSetFails() {
 }
 
 func (s *BurnKeeperTestSuite) TestGenesis_InitCountSetFails() {
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.GlobalBurnCount = collections.NewSequence(sb, types.GlobalBurnCountPrefix, keeper.GlobalBurnCountName)
 	_, _ = sb.Build()
 
@@ -449,7 +421,7 @@ func (s *BurnKeeperTestSuite) TestGenesis_InitCountSetFails() {
 }
 
 func (s *BurnKeeperTestSuite) TestGenesis_InitTotalSetFails() {
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.GlobalBurnTotal = collections.NewItem(sb, types.GlobalBurnTotalPrefix, keeper.GlobalBurnTotalName, sdk.IntValue)
 	_, _ = sb.Build()
 
@@ -465,7 +437,7 @@ func (s *BurnKeeperTestSuite) TestGenesis_InitAccountTotalSetFails() {
 	addrStr, err := s.addressCodec.BytesToString(addr)
 	s.Require().NoError(err)
 
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	s.burnKeeper.AccountBurnTotal = collections.NewMap(sb, types.AccountBurnTotalPrefix, keeper.AccountBurnTotalName, sdk.AccAddressKey, sdk.IntValue)
 	_, _ = sb.Build()
 
@@ -509,7 +481,7 @@ func (s *BurnKeeperTestSuite) TestGenesis_ExportWalkBytesToStringFails() {
 	s.Require().NoError(err)
 
 	// Build a keeper with a codec that rejects long addresses in BytesToString
-	failCodec := failLongBytesToString{Codec: s.addressCodec}
+	failCodec := monotestutil.FailLongBytesToString{Codec: s.addressCodec}
 	storeService := runtime.NewKVStoreService(s.storeKey)
 	k := keeper.NewKeeper(storeService, s.encCfg.Codec, failCodec, s.authority, s.bankKeeper)
 

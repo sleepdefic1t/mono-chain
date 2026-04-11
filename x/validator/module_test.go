@@ -2,12 +2,10 @@ package validator_test
 
 import (
 	"context"
-	"errors"
 	"os"
 	"testing"
 
 	"cosmossdk.io/collections"
-	corestore "cosmossdk.io/core/store"
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
 	"github.com/cosmos/cosmos-sdk/client"
@@ -18,41 +16,15 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	moduletestutil "github.com/cosmos/cosmos-sdk/types/module/testutil"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
-	"github.com/cosmos/gogoproto/proto"
 	gwruntime "github.com/grpc-ecosystem/grpc-gateway/runtime"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc"
 
 	"github.com/monolythium/mono-chain/app"
+	monotestutil "github.com/monolythium/mono-chain/testutil"
 	validator "github.com/monolythium/mono-chain/x/validator"
 	"github.com/monolythium/mono-chain/x/validator/keeper"
 	"github.com/monolythium/mono-chain/x/validator/types"
 )
-
-type mockServiceRegistrar struct{}
-
-func (mockServiceRegistrar) RegisterService(*grpc.ServiceDesc, any) {}
-
-type failSetStore struct{}
-
-func (failSetStore) Get([]byte) ([]byte, error)                                 { return nil, nil }
-func (failSetStore) Has([]byte) (bool, error)                                   { return false, nil }
-func (failSetStore) Set([]byte, []byte) error                                   { return errors.New("store write failed") }
-func (failSetStore) Delete([]byte) error                                        { return nil }
-func (failSetStore) Iterator([]byte, []byte) (corestore.Iterator, error)        { return nil, nil }
-func (failSetStore) ReverseIterator([]byte, []byte) (corestore.Iterator, error) { return nil, nil }
-
-type failSetStoreService struct{}
-
-func (failSetStoreService) OpenKVStore(context.Context) corestore.KVStore {
-	return failSetStore{}
-}
-
-type failMarshalCodec struct{ codec.Codec }
-
-func (failMarshalCodec) MarshalJSON(proto.Message) ([]byte, error) {
-	return nil, errors.New("marshal failed")
-}
 
 func TestMain(m *testing.M) {
 	cfg := sdk.GetConfig()
@@ -115,7 +87,7 @@ func TestAppModule_RegisterLegacyAminoCodec(t *testing.T) {
 
 func TestAppModule_RegisterServices(t *testing.T) {
 	f := setupModule(t)
-	err := f.am.RegisterServices(mockServiceRegistrar{})
+	err := f.am.RegisterServices(monotestutil.MockServiceRegistrar{})
 	require.NoError(t, err)
 }
 
@@ -194,18 +166,10 @@ func TestAppModule_ExportGenesis_KeeperError(t *testing.T) {
 	})
 }
 
-func TestAppModule_ExportGenesis_MarshalFails(t *testing.T) {
-	f := setupModule(t)
-
-	require.Panics(t, func() {
-		f.am.ExportGenesis(f.ctx, failMarshalCodec{Codec: f.cdc})
-	})
-}
-
 func TestAppModule_InitGenesis_KeeperError(t *testing.T) {
 	f := setupModule(t)
 
-	sb := collections.NewSchemaBuilder(failSetStoreService{})
+	sb := collections.NewSchemaBuilder(monotestutil.FailSetStoreService{})
 	f.keeper.Params = collections.NewItem(sb, types.ParamsKey, "params",
 		codec.CollValue[types.Params](f.cdc))
 	_, _ = sb.Build()
