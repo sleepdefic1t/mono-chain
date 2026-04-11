@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	serverconfig "github.com/cosmos/cosmos-sdk/server/config"
+
 	cosmosevmserverconfig "github.com/cosmos/evm/server/config"
 
 	"github.com/monolythium/mono-chain/app"
@@ -72,7 +73,7 @@ func TestInitAppConfig(t *testing.T) {
 	})
 
 	t.Run("MinGasPrices", func(t *testing.T) {
-		require.Equal(t, "0"+app.DefaultBondDenom, appCfg.Config.MinGasPrices)
+		require.Equal(t, "0"+app.DefaultBondDenom, appCfg.MinGasPrices)
 	})
 
 	t.Run("EVM defaults", func(t *testing.T) {
@@ -106,10 +107,10 @@ func TestInitAppConfig(t *testing.T) {
 
 	t.Run("SDK server defaults", func(t *testing.T) {
 		defaults := serverconfig.DefaultConfig()
-		require.Equal(t, defaults.API.Enable, appCfg.Config.API.Enable)
-		require.Equal(t, defaults.GRPC.Enable, appCfg.Config.GRPC.Enable)
-		require.Equal(t, defaults.GRPCWeb.Enable, appCfg.Config.GRPCWeb.Enable)
-		require.Equal(t, defaults.Pruning, appCfg.Config.Pruning)
+		require.Equal(t, defaults.API.Enable, appCfg.API.Enable)
+		require.Equal(t, defaults.GRPC.Enable, appCfg.GRPC.Enable)
+		require.Equal(t, defaults.GRPCWeb.Enable, appCfg.GRPCWeb.Enable)
+		require.Equal(t, defaults.Pruning, appCfg.Pruning)
 	})
 }
 

@@ -3,10 +3,12 @@ package types_test
 import (
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"cosmossdk.io/core/address"
 	"cosmossdk.io/math"
+
 	addresscodec "github.com/cosmos/cosmos-sdk/codec/address"
-	"github.com/stretchr/testify/require"
 
 	"github.com/monolythium/mono-chain/x/burn/types"
 )

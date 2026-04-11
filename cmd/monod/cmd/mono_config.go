@@ -1,9 +1,11 @@
 package cmd
 
 import (
-	"cosmossdk.io/errors"
-	serverconfig "github.com/cosmos/cosmos-sdk/server/config"
 	"github.com/spf13/pflag"
+
+	"cosmossdk.io/errors"
+
+	serverconfig "github.com/cosmos/cosmos-sdk/server/config"
 
 	cosmosevmserverconfig "github.com/cosmos/evm/server/config"
 

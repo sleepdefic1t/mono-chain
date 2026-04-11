@@ -137,7 +137,11 @@ formatters:
         - standard
         - default
         - prefix(cosmossdk.io)
-        - prefix(github.com/cosmos/cosmos-sdk)
+        - prefix(github.com/cosmos)
+        - prefix(github.com/cosmos/ibc-go)
+        - prefix(github.com/cometbft)
+        - prefix(github.com/cosmos/evm,github.com/ethereum)
+        - localmodule
       custom-order: true
     gofumpt:
       extra-rules: true

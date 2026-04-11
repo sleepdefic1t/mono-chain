@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"cosmossdk.io/log"
-	dbm "github.com/cosmos/cosmos-db"
 
+	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/baseapp"
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 	sims "github.com/cosmos/cosmos-sdk/testutil/simsx"

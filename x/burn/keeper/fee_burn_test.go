@@ -3,10 +3,12 @@ package keeper_test
 import (
 	"errors"
 
+	"go.uber.org/mock/gomock"
+
 	"cosmossdk.io/math"
+
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
-	"go.uber.org/mock/gomock"
 
 	"github.com/monolythium/mono-chain/x/burn/types"
 )

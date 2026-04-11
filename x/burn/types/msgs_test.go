@@ -4,9 +4,11 @@ import (
 	"os"
 	"testing"
 
-	"cosmossdk.io/math"
-	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/stretchr/testify/require"
+
+	"cosmossdk.io/math"
+
+	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/monolythium/mono-chain/app"
 	"github.com/monolythium/mono-chain/x/burn/types"

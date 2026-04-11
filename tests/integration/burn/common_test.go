@@ -4,7 +4,6 @@ import (
 	"os"
 	"testing"
 
-	cmtprototypes "github.com/cometbft/cometbft/proto/tendermint/types"
 	"gotest.tools/v3/assert"
 
 	"cosmossdk.io/core/appmodule"
@@ -24,6 +23,9 @@ import (
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	minttypes "github.com/cosmos/cosmos-sdk/x/mint/types"
+
+	cmtprototypes "github.com/cometbft/cometbft/proto/tendermint/types"
+
 	evmaddress "github.com/cosmos/evm/encoding/address"
 
 	"github.com/monolythium/mono-chain/app"

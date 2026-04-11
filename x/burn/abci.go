@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/cosmos/cosmos-sdk/telemetry"
+
 	"github.com/monolythium/mono-chain/x/burn/types"
 )
 

@@ -1,12 +1,14 @@
 package keeper_test
 
 import (
+	"go.uber.org/mock/gomock"
+
 	"cosmossdk.io/collections"
 	"cosmossdk.io/math"
+
 	"github.com/cosmos/cosmos-sdk/codec"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
-	"go.uber.org/mock/gomock"
 
 	monotestutil "github.com/monolythium/mono-chain/testutil"
 	"github.com/monolythium/mono-chain/x/burn/keeper"

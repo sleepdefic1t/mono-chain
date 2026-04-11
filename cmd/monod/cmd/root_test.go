@@ -5,10 +5,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cosmos/cosmos-sdk/client/flags"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/require"
+
+	"github.com/cosmos/cosmos-sdk/client/flags"
 )
 
 func TestNewRootCmd_DoesNotPanic(t *testing.T) {
@@ -48,7 +49,7 @@ func TestNewRootCmd_CorruptClientConfigErrors(t *testing.T) {
 	homeDir := t.TempDir()
 	cfgDir := filepath.Join(homeDir, "config")
 	require.NoError(t, os.MkdirAll(cfgDir, 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(cfgDir, "client.toml"), []byte("{{{{not toml"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(cfgDir, "client.toml"), []byte("{{{{not toml"), 0o600))
 
 	rootCmd := NewRootCmd()
 	rootCmd.SetArgs([]string{"init", "test-moniker", "--home", homeDir})

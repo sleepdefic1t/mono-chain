@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"cosmossdk.io/log"
+
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/client"
 	clientcfg "github.com/cosmos/cosmos-sdk/client/config"

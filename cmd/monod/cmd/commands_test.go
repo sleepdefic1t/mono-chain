@@ -7,9 +7,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	abci "github.com/cometbft/cometbft/abci/types"
-	cmtcfg "github.com/cometbft/cometbft/config"
-	cmttypes "github.com/cometbft/cometbft/types"
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+	"github.com/spf13/viper"
+	"github.com/stretchr/testify/require"
+
+	"cosmossdk.io/log"
+	"cosmossdk.io/math"
+
 	dbm "github.com/cosmos/cosmos-db"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/flags"
@@ -24,16 +29,12 @@ import (
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	"github.com/cosmos/cosmos-sdk/x/genutil"
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
+
+	abci "github.com/cometbft/cometbft/abci/types"
+	cmtcfg "github.com/cometbft/cometbft/config"
+	cmttypes "github.com/cometbft/cometbft/types"
+
 	evmtypes "github.com/cosmos/evm/x/vm/types"
-	"github.com/spf13/cobra"
-	"github.com/spf13/pflag"
-	"github.com/spf13/viper"
-	"github.com/stretchr/testify/require"
-
-	"cosmossdk.io/log"
-	"cosmossdk.io/math"
-
-	cosmosevmserver "github.com/cosmos/evm/server"
 
 	"github.com/monolythium/mono-chain/app"
 )
@@ -223,13 +224,13 @@ func serverAppOpts(t *testing.T) *viper.Viper {
 func TestNewApp_ReturnsApplication(t *testing.T) {
 	result := newApp(log.NewNopLogger(), dbm.NewMemDB(), nil, serverAppOpts(t))
 	require.NotNil(t, result)
-	var _ cosmosevmserver.Application = result
+	_ = result
 }
 
 func TestSdkNewApp_ReturnsApplication(t *testing.T) {
 	result := sdkNewApp(log.NewNopLogger(), dbm.NewMemDB(), nil, serverAppOpts(t))
 	require.NotNil(t, result)
-	var _ servertypes.Application = result
+	_ = result
 }
 
 func TestAppExport_ErrorOnNonViperOpts(t *testing.T) {

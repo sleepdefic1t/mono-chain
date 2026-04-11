@@ -3,14 +3,13 @@ package app
 import (
 	"github.com/spf13/cast"
 
-	evmante "github.com/cosmos/evm/ante"
-	antetypes "github.com/cosmos/evm/ante/types"
-
-	srvflags "github.com/cosmos/evm/server/flags"
-
 	"github.com/cosmos/cosmos-sdk/client"
 	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+
+	evmante "github.com/cosmos/evm/ante"
+	antetypes "github.com/cosmos/evm/ante/types"
+	srvflags "github.com/cosmos/evm/server/flags"
 )
 
 func (app *App) getAnteHandler() sdk.AnteHandler {

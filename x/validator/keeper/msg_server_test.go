@@ -3,16 +3,18 @@ package keeper_test
 import (
 	"errors"
 
+	"go.uber.org/mock/gomock"
+
 	"cosmossdk.io/collections"
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
+
 	"github.com/cosmos/cosmos-sdk/codec"
 	"github.com/cosmos/cosmos-sdk/runtime"
 	"github.com/cosmos/cosmos-sdk/testutil"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
-	"go.uber.org/mock/gomock"
 
 	monotestutil "github.com/monolythium/mono-chain/testutil"
 	"github.com/monolythium/mono-chain/x/validator/keeper"
