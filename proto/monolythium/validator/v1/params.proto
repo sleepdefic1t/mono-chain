@@ -2,11 +2,12 @@ syntax = "proto3";
 package monolythium.validator.v1;
 
 import "amino/amino.proto";
-import "gogoproto/gogo.proto";
 import "cosmos/base/v1beta1/coin.proto";
+import "gogoproto/gogo.proto";
 
 option go_package = "github.com/monolythium/mono-chain/x/validator/types";
 
+// Params defines the parameters for the module.
 message Params {
   option (amino.name)      = "monolythium/x/validator/Params";
   option (gogoproto.equal) = true;

@@ -2,7 +2,6 @@ syntax = "proto3";
 package monolythium.validator.v1;
 
 import "amino/amino.proto";
-import "cosmos/base/query/v1beta1/pagination.proto";
 import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
 import "monolythium/validator/v1/params.proto";

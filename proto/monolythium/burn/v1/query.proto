@@ -2,7 +2,6 @@ syntax = "proto3";
 package monolythium.burn.v1;
 
 import "amino/amino.proto";
-import "cosmos/base/query/v1beta1/pagination.proto";
 import "gogoproto/gogo.proto";
 import "google/api/annotations.proto";
 import "monolythium/burn/v1/params.proto";
@@ -33,23 +32,24 @@ message QueryParamsRequest {}
 // QueryParamsResponse is response type for the Query/Params RPC method.
 message QueryParamsResponse {
   // params holds all the parameters of this module.
-  Params params = 1 [
-    (gogoproto.nullable) = false,
-    (amino.dont_omitempty) = true
-  ];
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
 }
 
+// QueryBurnStatsRequest is the request type for the BurnStats RPC method.
 message QueryBurnStatsRequest {}
 
+// QueryBurnStatsResponse is the response type for the BurnStats RPC method.
 message QueryBurnStatsResponse {
-  uint64 total_burns = 1;
+  uint64 total_burns  = 1;
   string total_burned = 2;
 }
 
+// QueryAccountBurnsRequest is the request type for the AccountBurns RPC method.
 message QueryAccountBurnsRequest {
   string address = 1;
 }
 
+// QueryAccountBurnsResponse is the response type for the AccountBurns RPC method.
 message QueryAccountBurnsResponse {
   string amount = 1;
 }

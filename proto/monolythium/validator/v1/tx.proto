@@ -4,8 +4,8 @@ package monolythium.validator.v1;
 import "amino/amino.proto";
 import "cosmos/base/v1beta1/coin.proto";
 import "cosmos/msg/v1/msg.proto";
-import "cosmos_proto/cosmos.proto";
 import "cosmos/staking/v1beta1/tx.proto";
+import "cosmos_proto/cosmos.proto";
 import "gogoproto/gogo.proto";
 import "monolythium/validator/v1/params.proto";
 
@@ -29,6 +29,8 @@ service Msg {
   rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
 }
 
+// MsgRegisterValidator wraps a staking MsgCreateValidator with additional
+// registration requirements including a burn fee and min self-delegation check.
 message MsgRegisterValidator {
   option (cosmos.msg.v1.signer) = "sender";
   string sender                 = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
@@ -38,6 +40,7 @@ message MsgRegisterValidator {
   cosmos.base.v1beta1.Coin burn = 3 [(gogoproto.nullable) = false];
 }
 
+// MsgRegisterValidatorResponse is the response type for the RegisterValidator RPC method.
 message MsgRegisterValidatorResponse {}
 
 // MsgUpdateParams is the Msg/UpdateParams request type.

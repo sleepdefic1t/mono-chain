@@ -9,5 +9,5 @@ option go_package = "github.com/monolythium/mono-chain/x/validator/types";
 
 // GenesisState defines the validator module's genesis state.
 message GenesisState {
-  Params params = 1 [(gogoproto.nullable)   = false, (amino.dont_omitempty) = true];
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
 }
