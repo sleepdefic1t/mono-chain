@@ -37,10 +37,11 @@ replace (
 	// TODO: Remove when go-getter bumps upstream
 	github.com/ulikunitz/xz v0.5.11 => github.com/ulikunitz/xz v0.5.15
 
-	// GO-2026-4394: arbitrary code execution via PATH hijacking in otel SDK
+	// CVE-2026-24051: arbitrary code execution via PATH hijacking in otel SDK
+	// CVE-2026-39883: Untrusted Search Path
 	// indirect via x/upgrade -> opentelemetry detectors
 	// TODO: Remove when x/upgrade bumps upstream
-	go.opentelemetry.io/otel/sdk v1.39.0 => go.opentelemetry.io/otel/sdk v1.40.0
+	go.opentelemetry.io/otel/sdk v1.39.0 => go.opentelemetry.io/otel/sdk v1.43.0
 
 	// replace broken vanity url
 	nhooyr.io/websocket => github.com/coder/websocket v1.8.7
